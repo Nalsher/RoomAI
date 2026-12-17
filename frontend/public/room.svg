@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 600">
+  <defs>
+    <clipPath id="window">
+      <path d="M398 418V170a92 92 0 0 1 184 0v248Z"/>
+    </clipPath>
+    <path id="leaf" d="M0 0Q-42-34-7-65Q18-38 0 0"/>
+  </defs>
+
+  <rect width="640" height="600" rx="8" fill="#efe2ce"/>
+  <path fill="#d9b795" d="M0 428h640v164a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8Z"/>
+  <path fill="#ffefcb" d="M398 185v232L143 540H0V383Z"/>
+  <g clip-path="url(#window)">
+    <path fill="#ffeed2" d="M390 70h200v355H390Z"/>
+    <circle cx="510" cy="176" r="44" fill="#e99c56"/>
+    <path fill="#b9bd9b" d="M390 236q83 0 200 113v77H390Z"/>
+    <path fill="#849074" d="M390 343q93-101 200-91v178H390Z"/>
+    <path stroke="#e1ceb2" stroke-width="8" d="M490 76v345m-94-190h193"/>
+  </g>
+  <path fill="none" stroke="#fcf5e1" stroke-width="12" d="M392 423V170a98 98 0 1 1 196 0v253Z"/>
+
+  <!-- Pendant and print -->
+  <path stroke="#4b392f" stroke-width="3" d="M86 0v118"/>
+  <circle cx="86" cy="165" r="18" fill="#fffcdf"/>
+  <path fill="#586143" d="M23 166a63 56 0 0 1 126 0Z"/>
+  <path fill="#fffae9" stroke="#7b4b37" stroke-width="7" d="M196 78h136v168H196Z"/>
+  <circle cx="257" cy="149" r="44" fill="#d47c52"/>
+  <path fill="#494f38" d="M214 225v-67q58 0 58 67Z"/>
+  <path fill="#eeb461" d="M271 225q0-80 42-96v96Z"/>
+
+  <!-- Potted plant -->
+  <ellipse cx="551" cy="464" rx="71" ry="12" fill="#bd9777"/>
+  <path fill="none" stroke="#505734" stroke-width="4" d="M550 397q5-93-45-148m44 152q17-100 11-172m-12 173q15-95 43-116m-39 99q-9-67-58-82"/>
+  <g fill="#4a5636">
+    <use href="#leaf" transform="translate(511 260) rotate(-35)"/>
+    <use href="#leaf" transform="translate(559 248) rotate(25)"/>
+    <use href="#leaf" transform="translate(578 311) rotate(54)"/>
+    <use href="#leaf" transform="translate(513 315) rotate(-63)"/>
+  </g>
+  <g fill="#75804d">
+    <use href="#leaf" transform="translate(557 309) rotate(-8)"/>
+    <use href="#leaf" transform="translate(554 361) rotate(74)"/>
+    <use href="#leaf" transform="translate(546 366) rotate(-55)"/>
+  </g>
+  <path fill="#fbf0d7" d="M501 367h104l-12 83q-2 17-40 17t-40-17Z"/>
+
+  <!-- Rug, sofa and cushions -->
+  <ellipse cx="302" cy="508" rx="295" ry="66" fill="#ebd5b6"/>
+  <ellipse cx="302" cy="508" rx="279" ry="58" fill="none" stroke="#cda580" stroke-width="3"/>
+  <ellipse cx="251" cy="463" rx="238" ry="24" fill="#b78563"/>
+  <path stroke="#513429" stroke-width="14" d="M66 438v28m372-28v28"/>
+  <rect x="45" y="286" width="415" height="163" rx="41" fill="#963d25"/>
+  <rect x="55" y="282" width="196" height="116" rx="31" fill="#d16c46"/>
+  <rect x="254" y="282" width="196" height="116" rx="31" fill="#d16c46"/>
+  <rect x="55" y="382" width="394" height="42" rx="18" fill="#e08a5d"/>
+  <rect x="24" y="351" width="62" height="98" rx="22" fill="#b14e2e"/>
+  <rect x="418" y="351" width="62" height="98" rx="22" fill="#b14e2e"/>
+  <rect x="83" y="309" width="78" height="75" rx="13" transform="rotate(-13 122 345)" fill="#f3d9b1"/>
+  <rect x="322" y="312" width="77" height="74" rx="13" transform="rotate(14 360 349)" fill="#515c40"/>
+  <circle cx="160" cy="363" r="26" fill="#e7ac50"/>
+
+  <!-- Coffee table -->
+  <ellipse cx="316" cy="528" rx="117" ry="15" fill="#c19c80"/>
+  <path fill="#694335" d="M251 471h128v43q0 17-64 17t-64-17Z"/>
+  <path fill="#4e3328" d="M183 451h264v11q0 23-132 23t-132-23Z"/>
+  <ellipse cx="315" cy="451" rx="132" ry="23" fill="#9c6647"/>
+  <path fill="#efcf96" d="M323 444h77v12h-77Z"/>
+  <path fill="#fdf2d7" d="M317 438h78v8h-78Z"/>
+  <path fill="#f9ecd4" d="M248 387h25v18c31 14 29 49-12 49s-44-35-13-49Z"/>
+</svg>

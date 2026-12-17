@@ -1,0 +1,79 @@
+name: RoomAI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: roomai-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NUXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run test:smoke
+
+  stack:
+    needs: frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check Python dependencies and style
+        run: |
+          python -m pip install uv==0.13.9
+          cd backend
+          uv sync --locked
+          .venv/bin/ruff check . ../scripts ../infrastructure
+          .venv/bin/ruff format --check . ../scripts ../infrastructure
+      - name: Build and start services
+        run: |
+          python scripts/init-env.py
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 180
+      - name: Run Django tests against PostgreSQL
+        run: |
+          docker compose run --rm --no-deps -T -v "$PWD/backend/tests:/app/tests:ro" backend python manage.py test --noinput
+      - name: Check Nginx, Django, migrations, RabbitMQ and Redis
+        run: scripts/smoke.sh
+      - if: failure()
+        run: docker compose ps --all
+      - name: Package verified images on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker image save roomai-backend:local roomai-frontend:local | gzip > roomai.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: roomai-${{ github.sha }}
+          path: roomai.tar.gz
+          retention-days: 1
+          compression-level: 0
