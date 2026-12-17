@@ -10,6 +10,7 @@ dependencies = [
     "redis>=6,<8",
     "django-storages[s3]>=1.14,<2",
     "gunicorn>=23,<27",
+    "lxml>=6.0,<7",
 ]
 
 [dependency-groups]
