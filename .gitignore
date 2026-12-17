@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+*.py[cod]
+__pycache__/
+.venv/
+.ruff_cache/
+.coverage
+node_modules/
+.nuxt/
+.output/
+*.log
+.DS_Store
