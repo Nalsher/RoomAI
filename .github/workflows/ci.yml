@@ -55,6 +55,8 @@ jobs:
           uv sync --locked
           .venv/bin/ruff check . ../scripts ../infrastructure
           .venv/bin/ruff format --check . ../scripts ../infrastructure
+      - name: Check offline diagnostics
+        run: python -m unittest discover -s scripts
       - name: Build and start services
         run: |
           python scripts/init-env.py

@@ -39,7 +39,7 @@ def add_estimate_item(
     generation = Generation.objects.select_for_update().get(pk=generation_id)
     if generation.status == GenerationStatus.COMPLETED:
         raise ValidationError("Completed estimates cannot be changed")
-    product = Product.objects.get(pk=product_id)
+    product = Product.objects.select_related("source").get(pk=product_id)
     item = generation.items.create(
         product=product,
         quantity=quantity,
@@ -50,7 +50,7 @@ def add_estimate_item(
             "price": str(product.price),
             "title": product.title,
             "url": product.url,
-            "affiliate_url": product.affiliate_url,
+            "affiliate_url": product.affiliate_url if product.source.affiliate_enabled else None,
             "images": product.images,
             "region": product.region,
             "checked_at": product.checked_at.isoformat(),

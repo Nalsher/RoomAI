@@ -17,6 +17,18 @@ x-django: &django
     RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-roomai}
     RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Run scripts/init-env.py}
     REDIS_URL: redis://redis:6379/0
+    FURNITURE_ENABLED_SOURCES: ${FURNITURE_ENABLED_SOURCES-divan}
+    YANDEX_MARKET_MODE: ${YANDEX_MARKET_MODE:-feed}
+    DIVAN_CATALOG_PAGES: ${DIVAN_CATALOG_PAGES:-1}
+    HOFF_IMAGE_HOSTS: ${HOFF_IMAGE_HOSTS:-}
+    LEMANA_IMAGE_HOSTS: ${LEMANA_IMAGE_HOSTS:-}
+    WILDBERRIES_IMAGE_HOSTS: ${WILDBERRIES_IMAGE_HOSTS:-}
+    YANDEX_MARKET_IMAGE_HOSTS: ${YANDEX_MARKET_IMAGE_HOSTS:-}
+    DIVAN_DEEPLINK: ${DIVAN_DEEPLINK:-}
+    HOFF_DEEPLINK: ${HOFF_DEEPLINK:-}
+    LEMANA_DEEPLINK: ${LEMANA_DEEPLINK:-}
+    WILDBERRIES_DEEPLINK: ${WILDBERRIES_DEEPLINK:-}
+    YANDEX_MARKET_DEEPLINK: ${YANDEX_MARKET_DEEPLINK:-}
     S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
     S3_REGION_NAME: ${S3_REGION_NAME:-}
     S3_BUCKET_NAME: ${S3_BUCKET_NAME:-}
@@ -75,6 +87,8 @@ services:
   backend:
     <<: *django
     build: ./backend
+    volumes:
+      - ./feeds:/feeds:ro
     depends_on: *ready
     healthcheck:
       <<: *health
@@ -84,6 +98,8 @@ services:
     <<: *django
     pull_policy: never
     command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "--concurrency=2"]
+    volumes:
+      - ./feeds:/feeds:ro
     depends_on: *ready
     healthcheck:
       <<: *health
