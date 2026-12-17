@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "checks": {
+    "retail_rules": {
+      "at": "2026-12-17T11:52:17+00:00",
+      "status": 498,
+      "bytes": 1132,
+      "gateway_code": "PG-05-XC",
+      "mime": "text/html",
+      "upstream_timing": true,
+      "outcome": "browser_challenge"
+    },
+    "legacy_catalog": {
+      "at": "2026-12-17T13:16:19+00:00",
+      "status": 403,
+      "bytes": 0,
+      "gateway_code": "PG-41-XC",
+      "mime": "text/plain",
+      "upstream_timing": true,
+      "outcome": "access_denied_unspecified"
+    },
+    "text_search": {
+      "at": "2026-12-17T13:54:44+00:00",
+      "status": 403,
+      "bytes": 0,
+      "gateway_code": "PG-43-XS",
+      "mime": "text/plain",
+      "upstream_timing": true,
+      "outcome": "access_denied_unspecified"
+    },
+    "retail_home": {
+      "outcome": "skipped_rules_unavailable"
+    },
+    "seller_help": {
+      "at": "2026-12-17T13:58:08+00:00",
+      "status": 200,
+      "bytes": 1204906,
+      "mime": "text/html",
+      "upstream_timing": true,
+      "json_ld_scripts": 0,
+      "outcome": "html"
+    },
+    "seller_help_browser": {
+      "at": "2026-12-17T13:58:12+00:00",
+      "chromium": "156.0.8078.79",
+      "status": 200,
+      "bytes": 1204906,
+      "mime": "text/html",
+      "upstream_timing": true,
+      "json_ld_scripts": 0,
+      "outcome": "html",
+      "dom_json_ld": 0,
+      "dom_product_links": 0,
+      "dom_text_chars": 9398
+    }
+  }
+}
