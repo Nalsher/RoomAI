@@ -136,7 +136,10 @@ class ProjectTests(TestCase):
 
     def test_snapshot_survives_catalog_changes_and_new_generations(self) -> None:
         product = create_product("Moscow")
+        # A previous sync may have stored a link before the affiliate opt-out.
+        Product.objects.filter(pk=product.pk).update(affiliate_url="https://partner.example/item")
         item = self.add_item(product, 1)
+        self.assertIsNone(item.product_snapshot["affiliate_url"])
         Generation.objects.update(status=GenerationStatus.COMPLETED)
         with self.assertRaises(ValidationError):
             self.add_item(create_product("Kazan"), 1)
