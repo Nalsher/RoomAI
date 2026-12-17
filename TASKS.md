@@ -2,7 +2,7 @@
 Срок ориентировочный; внешние интеграции могут потребовать больше времени. Приоритет — один реальный сквозной сценарий, затем расширение до пяти магазинов.
 
 - [x] 0–2 ч: inspect repo; scaffold Django/Nuxt, Compose, env, CI, модели и миграции. Acceptance: compose config, healthchecks, migrate, Django check, smoke tests, frontend build.
-- [ ] 2–6 ч: DTO, factory, адаптеры, кэш, тестовые fixtures. Проверить разрешённый доступ Divan.ru первым, затем Hoff, Лемана ПРО, WB, Яндекс Маркет. Acceptance: реальные проверяемые товары хотя бы одного источника; остальные явно отмечены по статусу.
+- [x] 2–6 ч: DTO, factory, адаптеры, кэш, тестовые fixtures. Проверить разрешённый доступ Divan.ru первым, затем Hoff, Лемана ПРО, WB, Яндекс Маркет. Acceptance: реальные проверяемые товары хотя бы одного источника; остальные явно отмечены по статусу.
 - [ ] 6–9 ч: structured LLM output, deterministic optimizer, image provider, Celery orchestration, DLQ. Acceptance: бюджет соблюдается, ошибки возобновляемы, затраты измеряются.
 - [ ] 9–12 ч: API, email auth, ownership, ЮKassa sandbox, webhook replay. Acceptance: один оплаченный sandbox проект запускает одну генерацию; чужие проекты недоступны.
 - [ ] 12–16 ч: Nuxt UI, upload, budget, progress, result, estimate, history. Acceptance: полный пользовательский сценарий через UI.
