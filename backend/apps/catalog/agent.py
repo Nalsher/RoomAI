@@ -244,7 +244,11 @@ class FurnitureSearchAgent:
             for slug in dict.fromkeys(names):
                 starts[slug] = monotonic()
                 source = configured.get(slug)
-                if not source or not source.is_active:
+                if (
+                    slug not in settings.FURNITURE_ENABLED_SOURCES
+                    or not source
+                    or not source.is_active
+                ):
                     finish(slug, "disabled", [])
                     continue
                 try:

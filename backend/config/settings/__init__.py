@@ -120,6 +120,11 @@ CELERY_TASK_QUEUES = (
 
 
 # Each provider also needs an explicit ProductSource.is_active opt-in.
+FURNITURE_ENABLED_SOURCES = frozenset(
+    slug.strip()
+    for slug in os.getenv("FURNITURE_ENABLED_SOURCES", "divan").split(",")
+    if slug.strip()
+)
 FURNITURE_CACHE_TTL = 300
 FURNITURE_ADAPTERS = {
     "divan": {

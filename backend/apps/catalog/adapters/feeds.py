@@ -44,6 +44,16 @@ def _category_map(shop: etree._Element) -> dict[str, str]:
     return mapping
 
 
+def _title(node: etree._Element) -> str:
+    name = clean(node.findtext("name", ""))
+    if name or node.get("type") != "vendor.model":
+        return name
+    parts = [clean(node.findtext(tag, "")) for tag in ("typePrefix", "vendor", "model")]
+    if not all(parts):
+        raise ValueError("Incomplete vendor.model offer")
+    return " ".join(parts)
+
+
 class FeedAdapter:
     source: ClassVar[str]
     hosts: ClassVar[tuple[str, ...]]
@@ -71,7 +81,7 @@ class FeedAdapter:
         return ProductDTO(
             source=self.source,
             external_id=node.attrib["id"].strip(),
-            title=clean(node.findtext("name", "")),
+            title=_title(node),
             category=category,
             price=money(node.findtext("price", "")),
             currency=node.findtext("currencyId", "").strip(),
@@ -112,7 +122,7 @@ class FeedAdapter:
             if not timedelta() <= timezone.now() - checked_at < timedelta(days=1):
                 raise SourceError("feed_expired")
             shop = root.find("shop")
-            if shop is None or shop.find("offers") is None:
+            if shop is None or shop.find("offers") is None or shop.find("categories") is None:
                 raise ValueError
         except (etree.XMLSyntaxError, ValueError, KeyError) as exc:
             raise SourceError("invalid_feed") from exc

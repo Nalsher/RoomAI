@@ -2,6 +2,8 @@ import json
 from dataclasses import replace
 from decimal import Decimal
 from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import Barrier
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
@@ -24,7 +26,10 @@ from apps.catalog.tasks import refresh_catalog
 from tests.test_catalog_adapters import LISTING, MASSE, SOFAS
 
 
-@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
+@override_settings(
+    CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
+    FURNITURE_ENABLED_SOURCES={"divan"},
+)
 class SearchAgentTests(TestCase):
     def setUp(self) -> None:
         cache.clear()
@@ -85,6 +90,41 @@ class SearchAgentTests(TestCase):
         self.assertEqual(other.products[-1].price, Decimal("64990.00"))
         self.assertEqual(self.http.call_count, 3)
 
+    def test_inactive_feeds_are_skipped_and_missing_files_are_isolated(self) -> None:
+        ProductSource.objects.update(is_active=True)
+        feeds = set(settings.FURNITURE_ADAPTERS) - {"divan"}
+        disabled = self.agent.search(SOFAS, "moscow", sources=tuple(feeds))
+        self.assertEqual(disabled.statuses, dict.fromkeys(feeds, "disabled"))
+        with TemporaryDirectory() as directory:
+            adapters = dict(settings.FURNITURE_ADAPTERS)
+            for slug in feeds:
+                config = adapters[slug]
+                adapters[slug] = {
+                    **config,
+                    "options": {**config["options"], "directory": Path(directory)},
+                }
+            with override_settings(
+                FURNITURE_ADAPTERS=adapters, FURNITURE_ENABLED_SOURCES=set(adapters)
+            ):
+                result = self.agent.search(SOFAS, "moscow")
+        self.assertEqual(
+            result.statuses, {**dict.fromkeys(feeds, "feed_unavailable"), "divan": "ok"}
+        )
+        self.assertEqual(len(result.products), 2)
+        self.assertEqual(set(Product.objects.values_list("source__slug", flat=True)), {"divan"})
+        self.http.assert_called_once()
+
+    def test_config_disables_cached_and_forced_search_even_when_db_is_active(self) -> None:
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertTrue(self.agent.search(SOFAS, "moscow").products)
+        with override_settings(FURNITURE_ENABLED_SOURCES=frozenset()):
+            result = self.agent.search(SOFAS, "moscow", sources=("divan",))
+            self.assertEqual(result.statuses, {"divan": "disabled"})
+            self.assertFalse(result.products)
+            self.assertEqual(refresh_catalog.run("divan", "sofas", "moscow"), "disabled")
+        self.http.assert_called_once()
+
+    @override_settings(FURNITURE_ENABLED_SOURCES={"divan", "hoff"})
     def test_parallelism_failure_isolation_and_sanitized_logs(self) -> None:
         ProductSource.objects.filter(slug="hoff").update(is_active=True)
         gate = Barrier(2, timeout=3)
@@ -182,6 +222,7 @@ class SearchAgentTests(TestCase):
             )
 
 
+@override_settings(FURNITURE_ENABLED_SOURCES={"divan"})
 class RedisCatalogTests(TestCase):
     def test_real_cache_only_published_after_commit(self) -> None:
         # Keep test keys isolated even when the developer shares Redis with a running worker.

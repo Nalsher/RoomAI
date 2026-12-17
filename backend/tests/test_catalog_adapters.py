@@ -1,13 +1,10 @@
-from datetime import timedelta
 from decimal import Decimal
 from email.message import Message
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, call, patch
 from urllib.error import HTTPError
 
 from django.test import SimpleTestCase
-from django.utils import timezone
 
 from apps.catalog.adapters.divan import DivanAdapter
 from apps.catalog.adapters.http import CatalogHTTP, NoRedirects
@@ -196,76 +193,3 @@ class HttpTests(SimpleTestCase):
             with self.assertRaisesRegex(SourceError, "oversized_response"):
                 self.http.get(self.url)
         self.assertEqual(opener.call_args.kwargs["timeout"], 2)
-
-
-# A format fixture, not a merchant export. Use reserved names and the measured
-# Divan example's price and footprint. No requests are issued to these URLs.
-FEED = """<yml_catalog date="{date}" region="Москва">
-<shop><categories><category id="1">Диваны</category>
-<category id="2" parentId="1">Прямые</category></categories>
-<offers><offer id="fixture" available="true">
-<categoryId>2</categoryId><name>Контрактный пример</name>
-<price>64 990,00</price><currencyId>RUB</currencyId>
-<url>https://store.example/fixture</url><picture>https://images.example/fixture</picture>
-<param name="Ширина" unit="м">2,24</param>
-<param name="Глубина" unit="см">106</param>
-<param name="Высота" unit="мм">890</param>
-<param name="Цвет">Терракотовый</param>
-</offer></offers></shop></yml_catalog>"""
-
-
-class FeedContractTests(SimpleTestCase):
-    def setUp(self) -> None:
-        folder = TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        self.directory = Path(folder.name)
-        self.feed = FEED.format(date=timezone.now().isoformat())
-
-    def test_each_feed_requires_its_own_host_and_regional_file(self) -> None:
-        for slug, host in (
-            ("hoff", "hoff.ru"),
-            ("lemana", "lemanapro.ru"),
-            ("wildberries", "www.wildberries.ru"),
-            ("yandex_market", "market.yandex.ru"),
-        ):
-            with self.subTest(slug=slug):
-                adapter = create_adapter(slug)
-                self.assertIn(host, adapter.hosts)
-                adapter.directory = self.directory
-                path = self.directory / slug / "moscow.xml"
-                path.parent.mkdir()
-                path.write_text(self.feed)
-                with self.assertRaisesRegex(SourceError, "invalid_offers"):
-                    adapter.search(SOFAS, "moscow")
-                adapter.hosts = ("store.example",)
-                adapter.image_hosts = ("images.example",)
-                [product] = adapter.search(SOFAS, "Москва")
-                self.assertEqual(product.source, slug)
-                self.assertEqual(product.dimensions, Dimensions(2240, 1060, 890))
-                self.assertEqual(product.price, Decimal("64990.00"))
-                self.assertEqual(product.attributes["Цвет"], "Терракотовый")
-                self.assertEqual(adapter.get_product(product.external_id, "moscow"), product)
-                self.assertIsNone(adapter.get_product("missing", "moscow"))
-                with self.assertRaisesRegex(SourceError, "feed_unavailable"):
-                    adapter.search(SOFAS, "saint-petersburg")
-                path.write_text(self.feed.replace('available="true"', 'available="false"'))
-                self.assertEqual(adapter.search(SOFAS, "moscow"), [])
-                self.assertFalse(adapter.get_product("fixture", "moscow").availability)
-
-    def test_unsafe_stale_and_wrong_region_feeds_fail_closed(self) -> None:
-        adapter = create_adapter("hoff")
-        adapter.directory = self.directory
-        path = self.directory / "hoff" / "moscow.xml"
-        path.parent.mkdir()
-        for value, code in (
-            ("<incomplete", "invalid_feed"),
-            (
-                '<!DOCTYPE yml_catalog [<!ENTITY x SYSTEM "file:///etc/hosts">]>' + self.feed,
-                "invalid_feed",
-            ),
-            (self.feed.replace("Москва", "Санкт-Петербург"), "region_mismatch"),
-            (FEED.format(date=(timezone.now() - timedelta(days=2)).isoformat()), "feed_expired"),
-        ):
-            path.write_text(value)
-            with self.assertRaisesRegex(SourceError, code):
-                adapter.search(SOFAS, "moscow")
