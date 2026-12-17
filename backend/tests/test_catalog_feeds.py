@@ -6,7 +6,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from django.test import SimpleTestCase
+from django.conf import settings
+from django.test import SimpleTestCase, override_settings
 from lxml import etree
 
 from apps.catalog.adapters.feeds import FeedAdapter
@@ -17,6 +18,7 @@ FIXTURE = (Path(__file__).parent / "fixtures" / "divan_offer.xml").read_text()
 SOFAS = SearchRequirements("sofas", query="Массе-М")
 
 
+@override_settings(FURNITURE_ADAPTERS=settings.FURNITURE_FEED_ADAPTERS)
 class FeedContractTests(SimpleTestCase):
     def setUp(self) -> None:
         directory = TemporaryDirectory()

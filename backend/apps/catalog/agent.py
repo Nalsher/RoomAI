@@ -108,7 +108,8 @@ def _dto(row: Product, source: ProductSource, category: str) -> ProductDTO:
 
 
 def _key(source: str, category: str, region: str) -> str:
-    return f"catalog:v1:{source}:{region}:{category}"
+    mode = f":{settings.YANDEX_MARKET_MODE}" if source == "yandex_market" else ""
+    return f"catalog:v1:{source}{mode}:{region}:{category}"
 
 
 def _cached(source: ProductSource, category: str, region: str) -> list[ProductDTO] | None:
@@ -142,58 +143,70 @@ def _save(
     if not source.is_active:
         raise SourceError("disabled")
     group = Category.objects.get(slug=category)
-    previous = dict(
-        Product.objects.filter(
+    previous = {
+        row.external_id: row
+        for row in Product.objects.filter(
             source=source, region=region, external_id__in=[p.external_id for p in products]
-        ).values_list("external_id", "checked_at")
+        )
+    }
+    fields = (
+        "category_id",
+        "title",
+        "description",
+        "price",
+        "url",
+        "affiliate_url",
+        "images",
+        "attributes",
+        "width_mm",
+        "depth_mm",
+        "height_mm",
+        "is_available",
     )
     rows = []
+    changed = []
+    verified = []
     for item in products:
-        if item.external_id in previous and previous[item.external_id] > item.checked_at:
+        existing = previous.get(item.external_id)
+        if existing and existing.checked_at > item.checked_at:
             raise SourceError("outdated_response")
         p = _with_link(item, source)
-        rows.append(
-            Product(
-                source=source,
-                category=group,
-                region=region,
-                external_id=p.external_id,
-                title=p.title,
-                description=p.description,
-                price=p.price,
-                url=p.url,
-                affiliate_url=p.affiliate_url,
-                images=list(p.images),
-                attributes=p.attributes,
-                width_mm=p.dimensions.width_mm,
-                depth_mm=p.dimensions.depth_mm,
-                height_mm=p.dimensions.height_mm,
-                is_available=p.availability,
-                checked_at=p.checked_at,
-            )
+        candidate = Product(
+            source=source,
+            category=group,
+            region=region,
+            external_id=p.external_id,
+            title=p.title,
+            description=p.description,
+            price=p.price,
+            url=p.url,
+            affiliate_url=p.affiliate_url,
+            images=list(p.images),
+            attributes=p.attributes,
+            width_mm=p.dimensions.width_mm,
+            depth_mm=p.dimensions.depth_mm,
+            height_mm=p.dimensions.height_mm,
+            is_available=p.availability,
+            checked_at=p.checked_at,
         )
-    Product.objects.bulk_create(
-        rows,
-        update_conflicts=True,
-        unique_fields=["source", "external_id", "region"],
-        update_fields=[
-            "category",
-            "title",
-            "description",
-            "price",
-            "url",
-            "affiliate_url",
-            "images",
-            "attributes",
-            "width_mm",
-            "depth_mm",
-            "height_mm",
-            "is_available",
-            "checked_at",
-            "updated_at",
-        ],
-        batch_size=500,
-    )
+        if existing and all(getattr(existing, f) == getattr(candidate, f) for f in fields):
+            if existing.checked_at < item.checked_at:
+                existing.checked_at = item.checked_at
+                verified.append(existing)
+            rows.append(existing)
+        else:
+            changed.append(candidate)
+            rows.append(candidate)
+    if changed:
+        Product.objects.bulk_create(
+            changed,
+            update_conflicts=True,
+            unique_fields=["source", "external_id", "region"],
+            update_fields=[*fields, "checked_at", "updated_at"],
+            batch_size=500,
+        )
+    if verified:
+        Product.objects.bulk_update(verified, ["checked_at"], batch_size=500)
     source.last_sync_at = timezone.now()
     source.save(update_fields=["last_sync_at"])
     ids = [row.pk for row in rows]

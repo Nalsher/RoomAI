@@ -98,7 +98,7 @@ class SearchAgentTests(TestCase):
         with TemporaryDirectory() as directory:
             adapters = dict(settings.FURNITURE_ADAPTERS)
             for slug in feeds:
-                config = adapters[slug]
+                config = settings.FURNITURE_FEED_ADAPTERS[slug]
                 adapters[slug] = {
                     **config,
                     "options": {**config["options"], "directory": Path(directory)},

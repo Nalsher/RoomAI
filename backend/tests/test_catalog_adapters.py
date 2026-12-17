@@ -148,6 +148,10 @@ class DivanContractTests(SimpleTestCase):
 
 class HttpTests(SimpleTestCase):
     def setUp(self) -> None:
+        for name in ("_reserve", "_pause"):
+            limiter = patch(f"apps.catalog.adapters.http.{name}")
+            limiter.start()
+            self.addCleanup(limiter.stop)
         self.http = CatalogHTTP("www.divan.ru", timeout=2)
         self.url = "https://www.divan.ru/category/divany"
 

@@ -126,6 +126,25 @@ FURNITURE_ENABLED_SOURCES = frozenset(
     if slug.strip()
 )
 FURNITURE_CACHE_TTL = 300
+FURNITURE_FEED_ADAPTERS = {
+    slug: {
+        "adapter": f"apps.catalog.adapters.feeds.{adapter}",
+        "options": {
+            "directory": Path(os.getenv("FURNITURE_FEED_DIR", "/feeds")),
+            "image_hosts": tuple(
+                host.strip().lower()
+                for host in os.getenv(f"{slug.upper()}_IMAGE_HOSTS", "").split(",")
+                if host.strip()
+            ),
+        },
+    }
+    for slug, adapter in (
+        ("hoff", "HoffAdapter"),
+        ("lemana", "LemanaAdapter"),
+        ("wildberries", "WildberriesAdapter"),
+        ("yandex_market", "YandexMarketAdapter"),
+    )
+}
 FURNITURE_ADAPTERS = {
     "divan": {
         "adapter": "apps.catalog.adapters.divan.DivanAdapter",
@@ -134,26 +153,17 @@ FURNITURE_ADAPTERS = {
             "timeout": 6,
         },
     },
-    **{
-        slug: {
-            "adapter": f"apps.catalog.adapters.feeds.{adapter}",
-            "options": {
-                "directory": Path(os.getenv("FURNITURE_FEED_DIR", "/feeds")),
-                "image_hosts": tuple(
-                    host.strip().lower()
-                    for host in os.getenv(f"{slug.upper()}_IMAGE_HOSTS", "").split(",")
-                    if host.strip()
-                ),
-            },
-        }
-        for slug, adapter in (
-            ("hoff", "HoffAdapter"),
-            ("lemana", "LemanaAdapter"),
-            ("wildberries", "WildberriesAdapter"),
-            ("yandex_market", "YandexMarketAdapter"),
-        )
-    },
+    **FURNITURE_FEED_ADAPTERS,
 }
+YANDEX_MARKET_MODE = os.getenv("YANDEX_MARKET_MODE", "feed")
+if YANDEX_MARKET_MODE == "public":
+    FURNITURE_ADAPTERS["yandex_market"] = {
+        "adapter": "apps.catalog.adapters.market.MarketCatalogAdapter",
+        "options": {},
+    }
+elif YANDEX_MARKET_MODE != "feed":
+    raise ImproperlyConfigured("Expected YANDEX_MARKET_MODE=feed or public")
+
 FURNITURE_DEEPLINKS = {
     slug: os.getenv(f"{slug.upper()}_DEEPLINK", "") for slug in FURNITURE_ADAPTERS
 }
