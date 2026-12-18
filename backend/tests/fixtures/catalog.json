@@ -11,5 +11,18 @@
   "checked_at": "2026-12-17T12:26:52.917716+00:00",
   "category": "sofas",
   "attributes": {"sku": "367511"},
-  "region": "Москва"
+  "region": "Москва",
+  "sku": null,
+  "offer_id": null,
+  "variant_id": null,
+  "price_regular": null,
+  "price_pay": null,
+  "price_reference": null,
+  "price_type": null,
+  "delivery_context": null,
+  "delivery_confirmed": null,
+  "delivery_cost_kopecks": null,
+  "delivery_eta": null,
+  "delivery_cost_requires_address": null,
+  "delivery_eta_requires_address": null
 }

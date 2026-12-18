@@ -126,16 +126,17 @@ class ContractTests(SimpleTestCase):
 
 
 class BatchTests(TestCase):
-    def test_five_placeholders_never_report_success(self):
+    def test_pending_and_disabled_adapters_never_report_success(self):
         self.assertEqual(
             set(settings.CATALOG_ADAPTERS),
             set(ProductSource.objects.values_list("slug", flat=True)),
         )
         self.assertEqual(set(REQUIRED_SOURCES), {"divan", "lemana", "wildberries", "yandex_market"})
-        ProductSource.objects.update(is_active=True)
         result = search_catalog.run(BATCH)
         self.assertEqual(result["candidates"], {"seat": [], "2": []})
         self.assertEqual(set(result["sources"]), set(REQUIRED_SOURCES) | {"hoff"})
+        market = result["sources"].pop("yandex_market")
+        self.assertEqual(market["status"], "disabled")
         for slug, report in result["sources"].items():
             self.assertEqual(
                 report,
@@ -146,7 +147,11 @@ class BatchTests(TestCase):
             )
             with self.assertRaises(NotImplementedError):
                 create_adapter(slug).get_product("unavailable", "Москва")
-        self.assertEqual(launch_blockers(), dict.fromkeys(REQUIRED_SOURCES, "not_implemented"))
+        expected = dict.fromkeys(REQUIRED_SOURCES, "not_implemented")
+        expected["yandex_market"] = "disabled"
+        self.assertEqual(launch_blockers(), expected)
+        ProductSource.objects.filter(slug="yandex_market").update(is_active=True)
+        self.assertEqual(launch_blockers()["yandex_market"], "unverified")
         with self.assertRaises(CommandError):
             call_command("check_catalog_launch")
 

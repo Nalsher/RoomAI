@@ -3,6 +3,7 @@
 
 - [x] 0–2 ч: inspect repo; scaffold Django/Nuxt, Compose, env, CI, модели и миграции. Acceptance: compose config, healthchecks, migrate, Django check, smoke tests, frontend build.
 - [x] 2–6 ч, каркас каталога после Stage 1. [Контракт и очередь catalog](docs/catalog.md), пакетный поиск, статусы источников, пять точек подключения и тесты на фикстурах.
+- [x] [Чтение выдачи и карточек Яндекс Маркета](docs/yandex-market.md), цены Пэй и смета товаров. Повторный live-пилот заблокирован HTTP 403.
 - [ ] Пилоты каталога. Подтвердить разрешённый доступ, маппинг, актуальность данных по городам и кэширование. Для запуска обязательны работающие Divan.ru, Лемана ПРО, Яндекс Маркет и Wildberries. Hoff входит в MVP и не блокирует запуск. Фикстуры не подтверждают готовность интеграций.
 - [ ] 6–9 ч: structured LLM output, deterministic optimizer, image provider, Celery orchestration, DLQ. Acceptance: бюджет соблюдается, ошибки возобновляемы, затраты измеряются.
 - [ ] 9–12 ч: API, email auth, ownership, ЮKassa sandbox, webhook replay. Acceptance: один оплаченный sandbox проект запускает одну генерацию; чужие проекты недоступны.

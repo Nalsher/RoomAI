@@ -5,7 +5,15 @@ from enum import StrEnum
 from django.conf import settings
 
 from .adapters import PendingAdapter
-from .contracts import BatchResult, Position, ProductDTO, SourceResult, StoreAdapter
+from .contracts import (
+    BatchResult,
+    Position,
+    ProductDTO,
+    RegionMismatchError,
+    SourceAccessError,
+    SourceResult,
+    StoreAdapter,
+)
 from .factory import active_sources, create_adapter
 
 logger = logging.getLogger(__name__)
@@ -19,6 +27,10 @@ class Status(StrEnum):
     UNKNOWN = "unknown_source"
     TIMEOUT = "timeout"
     ERROR = "error"
+    CAPTCHA = "captcha"
+    ACCESS_DENIED = "access_denied"
+    REGION_MISMATCH = "region_mismatch"
+    SKIPPED = "skipped"
 
 
 @dataclass(frozen=True)
@@ -27,7 +39,9 @@ class SourceReport:
 
     def to_dict(self) -> SourceResult:
         states = set(self.positions.values())
-        if len(states) == 1:
+        if blocked := states & {Status.CAPTCHA, Status.ACCESS_DENIED}:
+            overall = blocked.pop()
+        elif len(states) == 1:
             overall = states.pop()
         else:
             overall = Status.PARTIAL if Status.OK in states else Status.ERROR
@@ -71,9 +85,15 @@ def _run_source(
         return unavailable(Status.DISABLED)
 
     states = {}
-    for position in positions:
+    for index, position in enumerate(positions):
         try:
             matches = _search(adapter, source, position)
+        except SourceAccessError as exc:
+            states[position.id] = Status(exc.reason)
+            states.update({p.id: Status.SKIPPED for p in positions[index + 1 :]})
+            break
+        except RegionMismatchError:
+            states[position.id] = Status.REGION_MISMATCH
         except NotImplementedError:
             states[position.id] = Status.NOT_IMPLEMENTED
         except TimeoutError:

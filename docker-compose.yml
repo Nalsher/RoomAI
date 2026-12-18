@@ -93,7 +93,10 @@ services:
 
   catalog-worker:
     <<: *django
-    pull_policy: never
+    image: roomai-catalog:local
+    build:
+      context: ./backend
+      target: catalog
     command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "--concurrency=2", "--queues=catalog", "--hostname=catalog@%h"]
     depends_on: *ready
     healthcheck:
