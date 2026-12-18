@@ -101,6 +101,14 @@ class PriceTests(SimpleTestCase):
             self.assertRaises(ValueError),
         ):
             YandexMarketAdapter().get_product(URL, "Барнаул")
+        # A redirect may add a selector. Keep it, but never accept a changed one.
+        with patch(READER, return_value=PAGE):
+            card = YandexMarketAdapter().get_product(URL.split("?")[0], "Барнаул")
+            self.assertEqual(card.url, URL)
+            with self.assertRaises(ValueError):
+                YandexMarketAdapter().get_product(
+                    URL.replace("variantId=33", "variantId=34"), "Барнаул"
+                )
         for value in (
             URL.replace("https:", "http:"),
             URL.replace(".ru/", ".ru@evil.test/"),

@@ -90,7 +90,7 @@ def _identity(*values: object) -> str | None:
 def _product(row: dict, page: dict, region: str, selected: str | None = None) -> ProductDTO:
     url, key, params = card_link(row["url"])
     if selected:
-        url, requested_key, requested = card_link(selected)
+        _, requested_key, requested = card_link(selected)
         if key != requested_key or any(params.get(k) != v for k, v in requested.items()):
             raise ValueError("Market redirected to a different selection")
     availability = row.get("available")
