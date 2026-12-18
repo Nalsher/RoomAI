@@ -1,0 +1,15 @@
+{
+  "source": "divan",
+  "external_id": "divan-pryamoj-masse-m-velyur-terrakotovyj",
+  "title": "Диван прямой Массе-М Велюр Терракотовый",
+  "url": "https://www.divan.ru/product/divan-pryamoj-masse-m-velyur-terrakotovyj",
+  "price_kopecks": 6499000,
+  "currency": "RUB",
+  "images": ["https://cdn.servicecdn.ru/@wmp-core/img/v1/t:0::0:0/pd:60:20:60:20/rs:fit:384:304:0:1:ce:0:0/g:ce:0:0/bg:f5f3f1/q:85/czM6Ly9kaXZhbi9wcm9kdWN0LzYxMDcxMTcucG5n.jpg"],
+  "dimensions": {"width_mm": 2240, "depth_mm": 1060, "height_mm": 890},
+  "availability": true,
+  "checked_at": "2026-12-17T12:26:52.917716+00:00",
+  "category": "sofas",
+  "attributes": {"sku": "367511"},
+  "region": "Москва"
+}

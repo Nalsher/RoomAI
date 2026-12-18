@@ -106,13 +106,27 @@ CELERY_BROKER_URL = (
 )
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_TASK_DEFAULT_QUEUE = "roomai"
-CELERY_TASK_QUEUES = (
+# Only tasks explicitly opting in return a transient reply to the calling client.
+CELERY_RESULT_BACKEND = "rpc://"
+CELERY_TASK_ROUTES = {"apps.catalog.tasks.search_catalog": {"queue": "catalog"}}
+CELERY_TASK_QUEUES = tuple(
     Queue(
-        "roomai",
-        routing_key="roomai",
+        name,
+        routing_key=name,
         queue_arguments={
             "x-dead-letter-exchange": "",
-            "x-dead-letter-routing-key": "roomai.dlq",
+            "x-dead-letter-routing-key": f"{name}.dlq",
         },
-    ),
+    )
+    for name in ("roomai", "catalog")
 )
+
+CATALOG_ADAPTERS = {
+    "divan": "apps.catalog.adapters.divan.DivanAdapter",
+    "lemana": "apps.catalog.adapters.lemana.LemanaAdapter",
+    "yandex_market": "apps.catalog.adapters.yandex_market.YandexMarketAdapter",
+    "wildberries": "apps.catalog.adapters.wildberries.WildberriesAdapter",
+    "hoff": "apps.catalog.adapters.hoff.HoffAdapter",
+}
+# Add a slug here only after its live pilot has passed acceptance.
+CATALOG_VERIFIED_SOURCES: frozenset[str] = frozenset()

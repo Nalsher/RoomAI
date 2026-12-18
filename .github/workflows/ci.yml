@@ -63,6 +63,9 @@ jobs:
       - name: Run Django tests against PostgreSQL
         run: |
           docker compose run --rm --no-deps -T -v "$PWD/backend/tests:/app/tests:ro" backend python manage.py test --noinput
+      - name: Check catalog batch with a temporary RabbitMQ queue
+        run: |
+          docker compose run --rm --no-deps -T -v "$PWD/backend/tests:/app/tests:ro" backend python manage.py test tests.broker_catalog --noinput
       - name: Check Nginx, Django, migrations, RabbitMQ and Redis
         run: scripts/smoke.sh
       - if: failure()

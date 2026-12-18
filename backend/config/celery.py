@@ -17,7 +17,8 @@ class DeclareDeadLetterQueue(bootsteps.StartStopStep):
     requires = ("celery.worker.consumer.connection:Connection",)
 
     def start(self, consumer: Consumer) -> None:
-        Queue("roomai.dlq")(consumer.connection).declare()
+        for name in ("roomai.dlq", "catalog.dlq"):
+            Queue(name)(consumer.connection).declare()
 
 
 app.steps["consumer"].add(DeclareDeadLetterQueue)
