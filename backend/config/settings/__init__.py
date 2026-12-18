@@ -108,7 +108,7 @@ CELERY_TASK_IGNORE_RESULT = True
 CELERY_TASK_DEFAULT_QUEUE = "roomai"
 # Only tasks explicitly opting in return a transient reply to the calling client.
 CELERY_RESULT_BACKEND = "rpc://"
-CELERY_TASK_ROUTES = {"apps.catalog.tasks.search_catalog": {"queue": "catalog"}}
+CELERY_TASK_ROUTES = {"apps.catalog.tasks.*": {"queue": "catalog"}}
 CELERY_TASK_QUEUES = tuple(
     Queue(
         name,

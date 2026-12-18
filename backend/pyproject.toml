@@ -12,6 +12,11 @@ dependencies = [
     "gunicorn>=23,<27",
 ]
 
+[project.optional-dependencies]
+catalog = [
+    "playwright==1.62.0",
+]
+
 [dependency-groups]
 dev = ["ruff>=0.11,<1"]
 
