@@ -83,11 +83,22 @@ services:
   worker:
     <<: *django
     pull_policy: never
-    command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "--concurrency=2"]
+    command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "--concurrency=2", "--queues=roomai"]
     depends_on: *ready
     healthcheck:
       <<: *health
       test: ["CMD-SHELL", 'celery -A config inspect ping --destination "celery@$$HOSTNAME" --timeout=3']
+      interval: 30s
+      timeout: 10s
+
+  catalog-worker:
+    <<: *django
+    pull_policy: never
+    command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "--concurrency=2", "--queues=catalog", "--hostname=catalog@%h"]
+    depends_on: *ready
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", 'celery -A config inspect ping --destination "catalog@$$HOSTNAME" --timeout=3']
       interval: 30s
       timeout: 10s
 
